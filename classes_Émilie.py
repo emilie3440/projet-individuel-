@@ -18,7 +18,13 @@ class User():
         self.level = 0
 
         #contiendra tout ce qui sera attrappé
+        #pour le total
         self.inventoryTotal = []
+
+        #par environnement
+        self.inventoryTanganyika = []
+        self.inventoryAmazone = []
+        self.inventoryTaïwan = []
 
         #seront mis à jour lors de chaque prise
         #pour le total
@@ -38,8 +44,14 @@ class User():
         self.nbCatchTaïwan = 0
 
 
-        #environnement sélectionné
-        self.selectedEnviro = "Tanganyika"
+        #environnement sélectionné pour la pêche
+        self.selectedEnviro = ""
+
+        #pour les stats
+        self.nbFishStats = 0
+        self.nbTrashStats = 0
+        self.nbPercentageCompletionStats = 0
+        self.selectedEnviroStats = ""
 
 
     #setters
@@ -50,20 +62,32 @@ class User():
     def setUserLevel(self, level):
         self.level = level
 
-    def setUserInventory(self, inventory):
+    def setUserInventoryTotal(self, inventory):
         self.inventoryTotal = inventory
 
-    def setUserNbFish(self, nbFish):
-        self.nbFish = nbFish
+    def setUserNbFishTotal(self, nbFish):
+        self.nbFishTotal = nbFish
 
-    def setUserNbTrash(self, nbTrash):
-        self.nbTrash = nbTrash
+    def setUserNbTrashTotal(self, nbTrash):
+        self.nbTrashTotal = nbTrash
 
-    def setUserNbCatsh(self, nbCatch):
-        self.nbCatsh = nbCatch
+    def setUserNbCatchTotal(self, nbCatch):
+        self.nbCatchTotal = nbCatch
 
-    def setUserSelectedEnviro(self, selectedEnviro):
-        self.selectedEnviro = selectedEnviro
+    def setUserSelectedEnviro(self, enviro):
+        self.selectedEnviro = enviro
+
+    def setNbFishStats(self, nbFish):
+        self.nbFishStats = nbFish
+
+    def setNbTrashStats(self, nbTrash):
+        self.nbTrashStats = nbTrash
+
+    def setNbPercentageCompletionStats(self, percentageCompletion):
+        self.nbPercentageCompletionStats = percentageCompletion
+
+    def setUserSelectedEnviroStats(self, enviro):
+        self.selectedEnviroStats = enviro
 
 
     #getters
@@ -85,23 +109,41 @@ class User():
     def getUserNbCatchTotal(self):
         return self.nbCatchTotal
 
-    def getUserNbFishEnviro(self):
-        if self.selectedEnviro == "Tanganyika":
+    def getUserNbFishEnviro(self, enviro):
+        if enviro == "Tanganyika":
             return self.nbFishTanganyika
-        elif self.selectedEnviro == "Amazone":
+        elif enviro == "Amazone":
             return self.nbFishAmazone
-        elif self.selectedEnviro == "Taïwan":
+        elif enviro == "Taïwan":
             return self.nbFishTaïwan
         
     
-    def getUserNbTrashEnviro(self):
-        return self.nbTrash
+    def getUserNbTrashEnviro(self, enviro):
+        if enviro == "Tanganyika":
+            return self.nbTrashTanganyika
+        elif enviro == "Amazone":
+            return self.nbTrashAmazone
+        elif enviro == "Taïwan":
+            return self.nbTrashTaïwan
+    
     
     def getUserNbCatchEnviro(self):
         return self.nbCatch
 
-    def getSelectedEnviro(self):
+    def getUserSelectedEnviro(self):
         return self.selectedEnviro
+
+    def getNbFishStats(self):
+        return self.nbFishStats
+    
+    def getNbTrashStats(self):
+        return self.nbTrashStats
+    
+    def getNbPercentageCompletionStats(self):
+        return self.nbPercentageCompletionStats
+
+    def getUserSelectedEnviroStats(self):
+        return self.selectedEnviroStats
 
 
     #met à jour l'inventaire, le total de poissons, de déchets et les deux ensemble
@@ -110,6 +152,7 @@ class User():
         self.nbCatchTotal += 1
 
         if self.selectedEnviro == "Tanganyika":
+            self.inventoryTanganyika.append(catch)
             self.nbCatchTanganyika += 1
             if catch.isFish:
                 self.nbFishTotal += 1
@@ -119,6 +162,7 @@ class User():
                 self.nbTrashTanganyika += 1
 
         elif self.selectedEnviro == "Amazone":
+            self.inventoryAmazone.append(catch)
             self.nbCatchAmazone += 1
             if catch.isFish:
                 self.nbFishTotal += 1
@@ -128,6 +172,7 @@ class User():
                 self.nbTrashAmazone += 1
             
         elif self.selectedEnviro == "Taïwan":
+            self.inventoryTaïwan.append(catch)
             self.nbCatchTaïwan += 1
             if catch.isFish:
                 self.nbFishTotal += 1

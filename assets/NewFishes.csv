@@ -19,7 +19,7 @@ Hypostomus hemicochliodon;0.25;0.51;21;36;TRUE;Longévité : 5 ans, Régime : Al
 Coeur saignant;0.002;0.01;4;6;TRUE;Longévité : 5 ans, Régime : Omnivore, Statut : Préoccupation mineure;common;Amazone
 Apistogramma eremnopyge;0.001;0.003;4;6;TRUE;Longévité : 2 ans, Régime : Omnivore à tendance carnivore, Statut : Préoccupation mineure;common;Amazone
 Pacu noir;30;40;60;100;TRUE;Longévité : 25 ans, Régime : Omnivore à tendance herbivore, Statut : Quasi menacé;uncommon;Amazone
-Spectrolebias reticulatus;0.001;0.002;0.001;0.002;TRUE;Longévité : 1 an, Régime : Carnivore, Statut : Quasi menacé;uncommon;Amazone
+Spectrolebias reticulatus;0.001;0.002;1;2;TRUE;Longévité : 1 an, Régime : Carnivore, Statut : Quasi menacé;uncommon;Amazone
 Hoplisoma panda;0.002;0.005;2;6;TRUE;Longévité : 5 ans, Régime : Omnivore, Statut : Quasi menacé;uncommon;Amazone
 Apistogramma iniridae;0.001;0.006;5;9;TRUE;Longévité : 3 ans, Régime : Omnivore à tendance carnivore, Statut : Vulnérable;rare;Amazone
 Baryancistrus niveatus;0.31;0.46;20;30;TRUE;Longévité : 17 ans, Régime : Omnivore, Statut : Vulnérable;rare;Amazone

@@ -126,23 +126,29 @@ class Data():
         return self.trash[name] #retourne les stats du dechets dans un dictionnaire
         
 class SavingSystem():
-    def __init__(self, user,file,data):
+    def __init__(self, user, file, data):
         
      # à revoir faut mettre tous les attributs to save! (for loading/ pour chaque partie)
         #on save ca pour la premiere fois
-        self.inventory = user.getUserInventory()
+        self.inventoryTotal = user.getUserInventoryTotal()
         self.username = user.getUserName()
         self.level = user.getUserLevel()
         self.playedBefore = False
         self.file = file
         self.user = user
         self.data = data
+
+        #pour les stats
+        self.nbFish = 0
+        self.nbTrash = 0
+        self.nbPercentageCompletion = 0
+        self.fileStats = file
         
         
         #on a besoin de getters et setters:
         # getters so we can be able to read the info after
     def getInv(self):
-        return self.inventory
+        return self.inventoryTotal
     
     def getUsername(self):
         return self.username
@@ -154,9 +160,9 @@ class SavingSystem():
         return self.playedBefore
     
         # setters so we can be able to save stuff
-    def setInv(self,newInventory):
-        self.inventory = newInventory
-        self.user.setUserInventory(self.inventory)
+    def setInv(self, newInventory):
+        self.inventoryTotal = newInventory
+        self.user.setUserInventoryTotal(self.inventoryTotal)
 
     def setUsername(self, newUsername):
         self.username = newUsername
@@ -166,8 +172,18 @@ class SavingSystem():
         self.level = newLevel
         self.user.setUserLevel(self.level)
 
-    def setPlayedBefore(self,status):
+    def setPlayedBefore(self, status):
         self.playedBefore = status
+
+    def setNbFish(self, nbFish):
+        self.nbFish = nbFish
+
+    def setNbTrash(self, nbTrash):
+        self.nbTrash = nbTrash
+
+    def setNbPercentageCompletion(self, percentageCompletion):
+        self.nbPercentageCompletion = percentageCompletion
+
 
     def loadingFromCsv(self, file):
             from classes_Émilie import Catch
@@ -245,6 +261,33 @@ class SavingSystem():
         df = pd.DataFrame(data)
         df.to_csv(self.file, index = False)
         return 'sauvegardement du fichier'
+
+    def savingStats(self, enviro):
+
+        environnement = ""
+
+        if enviro == "Tous":
+            environnement = "Total des environnements"
+                
+        elif enviro == "Tanganyika":
+            environnement = "Lac Tanganyika"
+        
+        elif enviro == "Amazone":
+            environnement = "Amazone"
+        
+        elif enviro == "Taïwan":
+            environnement = "Taïwan"
+        
+        data = {
+            "Environnement" : [environnement],
+            "Nombre de poissons attrapés" : [self.nbFish],
+            "Nombre de déchets attrapés" : [self.nbTrash],
+            "Pourcentage de poissons découverts" : [self.nbPercentageCompletion]
+        }
+    
+        df = pd.DataFrame(data)
+        df.to_csv(self.fileStats, index = False)
+        return 'sauvegardement des statistiques'
 
                 
 class StatsPlot(ctk.CTkFrame):

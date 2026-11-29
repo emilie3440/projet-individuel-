@@ -141,6 +141,7 @@ class newGameScreen(ctk.CTkFrame):
         if name == "":
             self.label.configure(text = 'Veuillez entrer un nom valide !', text_color="#b12626")
         else:
+            self.master.user.setUserSelectedEnviro("Amazone")
             self.master.user.setUserName(name)
             self.master.show_frame(GameScreen)
 
@@ -222,7 +223,7 @@ class GameScreen(ctk.CTkFrame):
         self.user_fish_label = ctk.CTkLabel(self.user_info_frame, text = f'Poissons total : {self.master.user.getUserNbFishTotal()}')
         self.user_fish_label.pack(pady = 1,anchor = 'e', padx = 20)
         #montre le nb de poissons attrapes en cet environnement
-        self.user_fishEnviro_label = ctk.CTkLabel(self.user_info_frame, text = f'Poissons ici : {self.master.user.getUserNbFishEnviro()}')
+        self.user_fishEnviro_label = ctk.CTkLabel(self.user_info_frame, text = f'Poissons ici : {self.master.user.getUserNbFishEnviro(self.master.user.getUserSelectedEnviro())}')
         self.user_fishEnviro_label.pack(pady = 4,anchor = 'e', padx = 20)
 
         #--------------------------------------------
@@ -237,7 +238,7 @@ class GameScreen(ctk.CTkFrame):
         current_column = 0
 
         self.gallery_dict = dict()
-        for i in self.master.data.getEnviroFishNameList(self.master.user.getSelectedEnviro()):
+        for i in self.master.data.getEnviroFishNameList(self.master.user.getUserSelectedEnviro()):
             path = f"assets/{i}.png"
             current_fish_image = ImageConfig(path, path, 100, 100)
             current_button = ctk.CTkButton(self.gallery_frame_scroll,
@@ -297,13 +298,13 @@ class GameScreen(ctk.CTkFrame):
         enviroName = ""
         enviroPathImage = ""
 
-        if self.master.user.getSelectedEnviro() == "Tanganyika":
+        if self.master.user.getUserSelectedEnviro() == "Tanganyika": 
             enviroName = "Lac Tanganyika"
             enviroPathImage = r"assets/Lac Tanganyika.png"
-        elif self.master.user.getSelectedEnviro() == "Amazone":
+        elif self.master.user.getUserSelectedEnviro() == "Amazone":
             enviroName = "Amazone"
             enviroPathImage = r"assets/Amazone.png"
-        elif self.master.user.getSelectedEnviro() == "Taïwan":
+        elif self.master.user.getUserSelectedEnviro() == "Taïwan":
             enviroName = "Taïwan"
             enviroPathImage = r"assets/Taïwan.png"
 
@@ -394,58 +395,103 @@ class GameScreen(ctk.CTkFrame):
 
         self.current_selected_name = None
 
-    #Pour avoir les statistiques de tout
-    def create_stats_panelAll(self):
-        #au cas où il passe d'un environnement à tout
+    
+
+    #Pour avoir les statistiques
+    def create_stats_panel(self, enviro):
+        #au cas où il passe d'un environnement à un autre
         if hasattr(self, 'stats_container') and self.stats_container.winfo_exists():
             self.stats_container.destroy() 
-
+    
         self.stats_container = ctk.CTkFrame(self, fg_color="#9fb498")
-                
+                    
         if hasattr(self, 'enviro_container') and self.enviro_container.winfo_exists():
             self.enviro_container.destroy() 
         if hasattr(self, 'main_container') and self.main_container.winfo_exists():
             self.main_container.forget() 
-        
+            
         self.stats_container.pack(expand=True, fill="both", padx=10, pady=5)
-
+    
         #stats du joueur
-        nb_fishes = self.master.user.getUserNbFishTotal()
-        nb_junk = self.master.user.getUserNbTrashTotal()
-
+        if enviro == "Tous":
+            self.master.user.setNbFishStats(self.master.user.getUserNbFishTotal())
+            self.master.user.setNbTrashStats(self.master.user.getUserNbTrashTotal())
+        else:
+            self.master.user.setNbFishStats(self.master.user.getUserNbFishEnviro(enviro))
+            self.master.user.setNbTrashStats(self.master.user.getUserNbTrashEnviro(enviro))
+        
+    
         #liste des poissons différents attrapés
         found_fishes = []
-        for x in self.master.user.inventoryTotal:
-            if x.isFish and x.name not in found_fishes:
-                found_fishes.append(x.name)
 
-        total_fishes = len(self.master.data.getFishNameList())
+        if enviro == "Tous":
+            for x in self.master.user.inventoryTotal:
+                if x.isFish and x.name not in found_fishes:
+                    found_fishes.append(x.name)
+        
+        elif enviro == "Tanganyika":
+            for x in self.master.user.inventoryTanganyika:
+                if x.isFish and x.name not in found_fishes:
+                    found_fishes.append(x.name)
+
+        elif enviro == "Amazone":
+            for x in self.master.user.inventoryAmazone:
+                if x.isFish and x.name not in found_fishes:
+                    found_fishes.append(x.name)
+
+        elif enviro == "Taïwan":
+            for x in self.master.user.inventoryTaïwan:
+                if x.isFish and x.name not in found_fishes:
+                    found_fishes.append(x.name)
+        
+
+        total_fishes = 0
+        if enviro == "Tous":
+            total_fishes = len(self.master.data.getFishNameList())
+        else:
+            total_fishes = len(self.master.data.getEnviroFishNameList(enviro))
+        
         found = len(found_fishes)
         left = total_fishes-found
 
+        if total_fishes == 0:
+            self.master.user.setNbPercentageCompletionStats(0)
+        else:
+            self.master.user.setNbPercentageCompletionStats(found/total_fishes*100)
+    
         #creation des graphiques
         fig = plt.figure(figsize=(7, 3.5), facecolor="#9fb498")
-
+    
         # graphique 1 - Total des prises
         ax1 = plt.subplot(1, 2, 1)
         ax1.set_facecolor("#dee6ed")
-        ax1.bar(["Poissons", "Déchets"], [nb_fishes, nb_junk], color=["#66ce7f", "#a0816c"])
+        ax1.bar(["Poissons", "Déchets"], [self.master.user.getNbFishStats(), self.master.user.getNbTrashStats()], color=["#66ce7f", "#a0816c"])
         ax1.set_title("Total des prises")
         #force que ce soit des entiers pour l'axe des y
         ax1.yaxis.get_major_locator().set_params(integer=True)
-
+    
         #graphique 2 -Carnet de pêche
         ax2 = plt.subplot(1, 2, 2)
         ax2.set_facecolor("#9fb498")
         if total_fishes > 0:
             ax2.pie([found, left], labels=["Trouvés", "Restants"], autopct="%1.0f%%", colors=["#66ce7f", "#dee6ed"], startangle=90)
             ax2.set_title("Carnet de pêche")
-
+    
         plt.tight_layout()
-
+    
         canvas = FigureCanvasTkAgg(fig, master=self.stats_container)
         canvas.draw()
         canvas.get_tk_widget().pack(expand=True, fill="both", padx=10, pady=10)
+
+        self.master.user.setUserSelectedEnviroStats(enviro)
+
+        self.export_button = ctk.CTkButton(self.stats_container, 
+                                                text = 'Exporter ces statistiques', font = ('ariel',13, 'bold'),
+                                                command = self.on_exportStats,
+                                                height=40, width=200, corner_radius=20,
+                                                fg_color="#dee6ed", text_color="#000000", text_color_disabled="#000000")
+        self.export_button.place(x = 10, y = 10)
+        
 
 
     #visuel de Environnement
@@ -509,7 +555,8 @@ class GameScreen(ctk.CTkFrame):
         #met a jour le ui
         self.user_name_label.configure(text = self.master.user.getUserName())
         self.user_level_label.configure(text = f'Niveau : {self.master.user.getUserLevel()}')
-        self.user_fish_label.configure(text = f'Poissons : {self.master.user.getUserNbFishTotal()}')
+        self.user_fish_label.configure(text = f'Poissons total: {self.master.user.getUserNbFishTotal()}')
+        self.user_fishEnviro_label.configue(text = f'Poissons ici : {self.master.user.getUserNbFishEnviro(self.master.user.getUserSelectedEnviro())}')
 
         # 2.revele les poissons
         for item in self.master.user.inventory:
@@ -525,17 +572,31 @@ class GameScreen(ctk.CTkFrame):
         self.enviro_btn.configure(text = 'Environnements', command = self.on_enviro)
 
         if choice == 'Pour tout':
-            self.create_stats_panelAll()
+            self.create_stats_panel('Tous')
         elif choice == 'Pour Lac Tanganyika':
-            self.create_stats_panelEnviro('Tanganyika')
+            self.create_stats_panel('Tanganyika')
         elif choice == 'Pour Amazone':
-            self.create_stats_panelEnviro('Amazone')
+            self.create_stats_panel('Amazone')
         elif choice == 'Pour Taïwan':
-            self.create_stats_panelEnviro('Taïwan')
+            self.create_stats_panel('Taïwan')
         elif choice == 'Retourner':
             self.on_return_fishing()
 
-        
+    def on_exportStats(self):
+        path = ctk.filedialog.asksaveasfilename(
+            initialdir="saves", 
+            initialfile="statistiques.csv",
+            defaultextension=".csv", 
+            filetypes=[("Fichiers CSV", "*.csv")]
+        )
+        if path:
+            saving = SavingSystem(self.master.user, path, self.master.data)
+            saving.setNbFish(self.master.user.getNbFishStats())
+            saving.setNbTrash(self.master.user.getNbTrashStats())
+            saving.setNbPercentageCompletion(self.master.user.getNbPercentageCompletionStats())
+            saving.savingStats(self.master.user.getUserSelectedEnviroStats())
+            print("Statistiques sauvegardées dans", path)
+
 
     def on_enviro(self):
     
@@ -587,7 +648,7 @@ class GameScreen(ctk.CTkFrame):
             #ajouter une bordure verte
             self.gallery_dict[fish_name].configure(border_width = 5)
 
-            is_caught = any(catch.name == fish_name for catch in self.master.user.inventory)
+            is_caught = any(catch.name == fish_name for catch in self.master.user.inventoryTotal)
 
             if is_caught:
                 self.modify_desc_fish(fish_name)
@@ -638,7 +699,7 @@ class GameScreen(ctk.CTkFrame):
         for widget in self.inventory_frame_scroll.winfo_children():
             widget.destroy()
         #on ajoute les bonnes informations (les poissons)
-        for x in self.master.user.inventory:
+        for x in self.master.user.inventoryTotal:
                 if x.name == fish_name:
 
                     #si le poid est petit, on le change en g
@@ -656,7 +717,7 @@ class GameScreen(ctk.CTkFrame):
         self.fishing_timer = None
 
         #génère un catch 
-        self.current_catch = Catch(self.master.data, self.master.user.getSelectedEnviro())
+        self.current_catch = Catch(self.master.data, self.master.user.getUserSelectedEnviro())
 
         #temps d'attente selon la rareté
         sec = self.current_catch.getTimeWaiting()
@@ -712,6 +773,8 @@ class GameScreen(ctk.CTkFrame):
                 self.gallery_dict[self.current_catch.name].configure(image = current_fish_image.getImage())
 
             self.user_fish_label.configure(text = f'Poissons total : {self.master.user.getUserNbFishTotal()}')
+            self.user_fishEnviro_label.configure(text = f'Poissons ici : {self.master.user.getUserNbFishEnviro(self.master.user.getUserSelectedEnviro())}')
+            
             if self.master.user.isLeveledUp():
                 self.user_level_label.configure(text = f'Niveau : {self.master.user.getUserLevel()}')
 
