@@ -141,7 +141,7 @@ class newGameScreen(ctk.CTkFrame):
         if name == "":
             self.label.configure(text = 'Veuillez entrer un nom valide !', text_color="#b12626")
         else:
-            self.master.user.setUserSelectedEnviro("Amazone")
+            self.master.user.setUserSelectedEnviro("Tanganyika")
             self.master.user.setUserName(name)
             self.master.show_frame(GameScreen)
 
@@ -195,7 +195,7 @@ class GameScreen(ctk.CTkFrame):
        self.enviro_btn.pack(padx = 10, side = 'left')
 
        #Bouton retour
-       self.back_btn = ctk.CTkButton(self.top_menu, text = 'Retourner au menu principal', command = self.on_return,fg_color="#52796f", hover_color="#3d5a45", corner_radius=8)
+       self.back_btn = ctk.CTkButton(self.top_menu, text = 'Retourner au menu principal', command = self.on_return, fg_color="#52796f", hover_color="#3d5a45", corner_radius=8)
        self.back_btn.pack(padx = (10,0), side = 'right' )
 
 
@@ -308,26 +308,20 @@ class GameScreen(ctk.CTkFrame):
             enviroName = "Taïwan"
             enviroPathImage = r"assets/Taïwan.png"
 
-        environment_name_label = ctk.CTkLabel(self.header_frame, 
+        self.environment_name_label = ctk.CTkLabel(self.header_frame, 
                                     text= enviroName, 
                                     font=('ariel', 15, 'bold'))
-        environment_name_label.pack(padx = 10, pady = 5,side = 'left')
-    
-        
+        self.environment_name_label.pack(padx = 10, pady = 5,side = 'left')
+
+
         environment_img = ImageConfig(enviroPathImage, enviroPathImage, 360, 360)
         self.environment_label = ctk.CTkLabel(self.center_panel, image=environment_img.getImage(), text = '')
         self.environment_label.pack()
         ##bar de progression
-        self.reel_bar = ctk.CTkProgressBar(
-                                            self.center_panel, 
-                                            width=220, 
-                                            height=14, 
-                                            corner_radius=0,
-                                            fg_color="#dee6ed",         
-                                            progress_color="#66ce7f"  
-                                        )
-        self.reel_bar.pack(padx = 10, 
-                            pady = 10)
+        self.reel_bar = ctk.CTkProgressBar(self.center_panel, 
+                                            width=220, height=14, corner_radius=0,
+                                            fg_color="#dee6ed", progress_color="#66ce7f")
+        self.reel_bar.pack(padx = 10, pady = 10)
         self.reel_bar.set(0)
         ##bouton de pêche
         self.fish_button = ctk.CTkButton(self.center_panel, 
@@ -365,11 +359,8 @@ class GameScreen(ctk.CTkFrame):
         self.label_fish_name =ctk.CTkLabel(self.right_panel, text = "Aucun")
         self.label_fish_name.pack(pady = 5)
 
-        self.frame_fish_image = ctk.CTkFrame(self.right_panel, 
-                                             height=150, width=150, 
-                                             border_color="#9fb498", 
-                                             border_width=2,
-                                             corner_radius=0)
+        self.frame_fish_image = ctk.CTkFrame(self.right_panel, height=150, width=150, 
+                                             border_color="#9fb498", border_width=2, corner_radius=0)
         self.frame_fish_image.pack(pady = 5)
 
         fish_image = ImageConfig(r"assets/NoSelection.jpg",r"assets/NoSelection.jpg", 150,150)
@@ -485,10 +476,8 @@ class GameScreen(ctk.CTkFrame):
 
         self.master.user.setUserSelectedEnviroStats(enviro)
 
-        self.export_button = ctk.CTkButton(self.stats_container, 
-                                                text = 'Exporter ces statistiques', font = ('ariel',13, 'bold'),
-                                                command = self.on_exportStats,
-                                                height=40, width=200, corner_radius=20,
+        self.export_button = ctk.CTkButton(self.stats_container, text = 'Exporter ces statistiques', font = ('ariel',13, 'bold'),
+                                                command = self.on_exportStats, height=40, width=200, corner_radius=20,
                                                 fg_color="#dee6ed", text_color="#000000", text_color_disabled="#000000")
         self.export_button.place(x = 10, y = 10)
         
@@ -496,8 +485,28 @@ class GameScreen(ctk.CTkFrame):
 
     #visuel de Environnement
     def create_enviro_panel(self):
-        self.enviro_left_panel = ctk.CTkFrame(self.enviro_container,fg_color="#dee6ed", width=275, height=525)
-        self.enviro_left_panel.pack(side = 'right', padx = 10)
+        self.enviro_left_panel = ctk.CTkFrame(self.enviro_container,fg_color="#dee6ed", width=275, height=525, corner_radius=10)
+        self.enviro_left_panel.place(x=695, y=10)
+
+        label_selec = ctk.CTkLabel(self.enviro_left_panel, text = 'Sélection :')
+        label_selec.place(x=110, y=6)
+        
+        self.label_enviro_name =ctk.CTkLabel(self.enviro_left_panel, text = "Aucun")
+        self.label_enviro_name.place(x=120, y=45)
+        
+        self.frame_enviro_image = ctk.CTkFrame(self.enviro_left_panel, height=150, width=150, 
+                                             border_color="#9fb498", border_width=2, corner_radius=0)
+        self.frame_enviro_image.place(x=63, y=80)
+        
+        enviro_image = ImageConfig(r"assets/NoSelectEnviro.png",r"assets/NoSelectEnviro.png", 150, 150)
+        self.label_enviro_image = ctk.CTkLabel(self.frame_enviro_image, image=enviro_image.getImage(), text = '')
+        self.label_enviro_image.place(x=1, y=1)
+        
+        label_desc = ctk.CTkLabel(self.enviro_left_panel, text = 'Description :')
+        label_desc.place(x=100, y=250)
+        
+        self.label_enviro_desc = ctk.CTkLabel(self.enviro_left_panel,text = 'Aucun environnement de sélectionné!', wraplength = 180)
+        self.label_enviro_desc.place(x=68, y=300)
 
         #pour les info de l'utilisateur
         self.enviro_user_panel = ctk.CTkFrame(self.enviro_container,fg_color="#dee6ed", width=255, height=80)
@@ -521,7 +530,113 @@ class GameScreen(ctk.CTkFrame):
 
         self.enviro_instru_label = ctk.CTkLabel(self.enviro_instru_panel, text = f'Choisir un environnement', font=("arial", 21, 'bold'))
         self.enviro_instru_label.place(x=45, y=25)
-    
+
+        #bouton Tanganyika
+        self.Tanganyika_button = ctk.CTkButton(self.enviro_container, text = 'Lac Tanganyika                                  ', 
+                                                font = ('ariel', 20, 'bold'), command = self.on_Tanganyika_info, height=137, width=650, corner_radius=20,
+                                                fg_color="#dee6ed", text_color="#000000", text_color_disabled="#000000")
+        self.Tanganyika_button.place(x=10, y=100)
+
+        path = f"assets/Lac Tanganyika.png"
+        Tanganyika_image = ImageConfig(path, path, 100, 100)
+        Tanganyika_image_label = ctk.CTkLabel(self.enviro_container, image = Tanganyika_image.getImage(), text = '')
+        Tanganyika_image_label.place(x=40, y=118)
+
+        self.Tanganyika_percentage_bar = ctk.CTkProgressBar(self.enviro_container, width=220, height=14, corner_radius=0,fg_color="#d3d3d3", progress_color="#66ce7f")
+        self.Tanganyika_percentage_bar.place(x=350, y=163)
+
+        Tanganyika_found_fishes = []
+        for x in self.master.user.inventoryTanganyika:
+            if x.isFish and x.name not in Tanganyika_found_fishes:
+                Tanganyika_found_fishes.append(x.name)
+                
+        Tanganyika_total_fishes = len(self.master.data.getEnviroFishNameList("Tanganyika"))
+        Tanganyika_found = len(Tanganyika_found_fishes)
+        
+        if Tanganyika_total_fishes == 0:
+            Tanganyika_percentage = 0
+        else:
+            Tanganyika_percentage = Tanganyika_found/Tanganyika_total_fishes
+
+        self.Tanganyika_percentage_bar.set(Tanganyika_percentage)
+
+        self.Tanganyika_percentage_label = ctk.CTkLabel(self.enviro_container, text = f'{int(Tanganyika_percentage*100)} %', font = ('ariel', 20, 'bold'), fg_color="#dee6ed")
+        self.Tanganyika_percentage_label.place(x=590, y=156)
+
+        #bouton Amazone
+        self.Amazone_button = ctk.CTkButton(self.enviro_container, text = 'Amazone                                             ', 
+                                                font = ('ariel', 20, 'bold'), command = self.on_Amazone_info, height=137, width=650, corner_radius=20,
+                                                fg_color="#dee6ed", text_color="#000000", text_color_disabled="#000000")
+        self.Amazone_button.place(x=10, y=250)
+
+        path = f"assets/Amazone.png"
+        Amazone_image = ImageConfig(path, path, 100, 100)
+        Amazone_image_label = ctk.CTkLabel(self.enviro_container, image = Amazone_image.getImage(), text = '')
+        Amazone_image_label.place(x=40, y=268)
+
+        #si débloquer ou pas
+        if self.master.user.getUserLevel() >= 3:
+            self.Amazone_percentage_bar = ctk.CTkProgressBar(self.enviro_container, width=220, height=14, corner_radius=0,fg_color="#d3d3d3", progress_color="#66ce7f")
+            self.Amazone_percentage_bar.place(x=350, y=313)
+        
+            Amazone_found_fishes = []
+            for x in self.master.user.inventoryAmazone:
+                if x.isFish and x.name not in Amazone_found_fishes:
+                    Amazone_found_fishes.append(x.name)
+                        
+            Amazone_total_fishes = len(self.master.data.getEnviroFishNameList("Amazone"))
+            Amazone_found = len(Amazone_found_fishes)
+                
+            if Amazone_total_fishes == 0:
+                Amazone_percentage = 0
+            else:
+                Amazone_percentage = Amazone_found/Amazone_total_fishes
+        
+            self.Amazone_percentage_bar.set(Amazone_percentage)
+        
+            self.Amazone_percentage_label = ctk.CTkLabel(self.enviro_container, text = f'{int(Amazone_percentage*100)} %', font = ('ariel', 20, 'bold'), fg_color="#dee6ed")
+            self.Amazone_percentage_label.place(x=590, y=306)
+        else:
+            self.Amazone_info_label = ctk.CTkLabel(self.enviro_container, text = 'Débloquer au niveau 3', font = ('ariel', 20, 'bold'), fg_color="#dee6ed")
+            self.Amazone_info_label.place(x=390, y=306)
+
+
+        #bouton Taïwan
+        self.Taïwan_button = ctk.CTkButton(self.enviro_container, text = 'Taïwan                                                 ', 
+                                                font = ('ariel', 20, 'bold'), command = self.on_Taïwan_info, height=137, width=650, corner_radius=20,
+                                                fg_color="#dee6ed", text_color="#000000", text_color_disabled="#000000")
+        self.Taïwan_button.place(x=10, y=400)
+
+        path = f"assets/Taïwan.png"
+        Taïwan_image = ImageConfig(path, path, 100, 100)
+        Taïwan_image_label = ctk.CTkLabel(self.enviro_container, image = Taïwan_image.getImage(), text = '')
+        Taïwan_image_label.place(x=40, y=418)
+
+        #si débloquer ou pas
+        if self.master.user.getUserLevel() >= 5:
+            self.Taïwan_percentage_bar = ctk.CTkProgressBar(self.enviro_container, width=220, height=14, corner_radius=0,fg_color="#d3d3d3", progress_color="#66ce7f")
+            self.Taïwan_percentage_bar.place(x=350, y=463)
+        
+            Taïwan_found_fishes = []
+            for x in self.master.user.inventoryTaïwan:
+                    if x.isFish and x.name not in Taïwan_found_fishes:
+                        Taïwan_found_fishes.append(x.name)
+                        
+            Taïwan_total_fishes = len(self.master.data.getEnviroFishNameList("Taïwan"))
+            Taïwan_found = len(Taïwan_found_fishes)
+                
+            if Taïwan_total_fishes == 0:
+                Taïwan_percentage = 0
+            else:
+                Taïwan_percentage = Taïwan_found/Taïwan_total_fishes
+        
+            self.Taïwan_percentage_bar.set(Taïwan_percentage)
+        
+            self.Taïwan_percentage_label = ctk.CTkLabel(self.enviro_container, text = f'{int(Taïwan_percentage*100)} %', font = ('ariel', 20, 'bold'), fg_color="#dee6ed")
+            self.Taïwan_percentage_label.place(x=590, y=456)
+        else:
+            self.Taïwan_info_label = ctk.CTkLabel(self.enviro_container, text = 'Débloquer au niveau 5', font = ('ariel', 20, 'bold'), fg_color="#dee6ed")
+            self.Taïwan_info_label.place(x=390, y=456)
 
 
     #######################
@@ -539,8 +654,11 @@ class GameScreen(ctk.CTkFrame):
             saving.setUsername(self.master.user.getUserName())
             saving.setLevel(self.master.user.getUserLevel())
             saving.setInv(self.master.user.getUserInventoryTotal())
+            saving.setSelectedEnviro(self.master.user.getUserSelectedEnviro())
             saving.savingToFile()
             print("Partie sauvegardée dans", path)
+
+            
 
     def on_load(self):
         path = ctk.filedialog.askopenfilename(filetypes=[("Fichiers CSV", "*.csv")],
@@ -548,22 +666,65 @@ class GameScreen(ctk.CTkFrame):
         if path:
             saving = SavingSystem(self.master.user, path, self.master.data)
             saving.loadingFromCsv(path)
-            self.refresh_after_load()
+            self.refresh()
             print("Partie chargée depuis", path)
 
-    def refresh_after_load(self):
+    def refresh(self):
         #met a jour le ui
         self.user_name_label.configure(text = self.master.user.getUserName())
         self.user_level_label.configure(text = f'Niveau : {self.master.user.getUserLevel()}')
         self.user_fish_label.configure(text = f'Poissons total: {self.master.user.getUserNbFishTotal()}')
-        self.user_fishEnviro_label.configue(text = f'Poissons ici : {self.master.user.getUserNbFishEnviro(self.master.user.getUserSelectedEnviro())}')
 
-        # 2.revele les poissons
-        for item in self.master.user.inventory:
-            if item.isFish and item.name in self.gallery_dict:
-                path = f"assets/{item.name}.png"
-                img = ImageConfig(path, path, 100, 100)
-                self.gallery_dict[item.name].configure(image = img.getImage())
+        image_path = ""
+        if self.master.user.getUserSelectedEnviro() == "Tanganyika": 
+            self.environment_name_label.configure(text = "Lac Tanganyika")
+            image_path = "assets/Lac Tanganyika.png"
+        elif self.master.user.getUserSelectedEnviro() == "Amazone":
+            self.environment_name_label.configure(text = "Amazone")
+            image_path = "assets/Amazone.png"
+        elif self.master.user.getUserSelectedEnviro() == "Taïwan":
+            self.environment_name_label.configure(text = "Taïwan")
+            image_path = "assets/Taïwan.png"
+
+        environment_img = ImageConfig(image_path, image_path, 360, 360)
+        self.environment_label.configure(image = environment_img.getImage())
+        self.user_fishEnviro_label.configure(text = f'Poissons ici : {self.master.user.getUserNbFishEnviro(self.master.user.getUserSelectedEnviro())}')
+
+        #refait la galerie de poissons
+        for widget in self.gallery_frame_scroll.winfo_children():
+            widget.destroy()
+
+        current_row = 0
+        current_column = 0
+        
+        self.gallery_dict = dict()
+        for i in self.master.data.getEnviroFishNameList(self.master.user.getUserSelectedEnviro()):
+            path = f"assets/{i}.png"
+            current_fish_image = ImageConfig(path, path, 100, 100)
+            current_button = ctk.CTkButton(self.gallery_frame_scroll, image=current_fish_image.getImage(), command = lambda i=i: self.selected_fish(i),
+                                            border_color ="#66ce7f", border_width=0, text = '', fg_color="#dee6ed",
+                                            height=100,width=100, hover_color="#fcf8f8", corner_radius=0)
+            current_button.grid(pady = 5, padx = 5, row = current_row, column = current_column)
+                    
+            if not any(catch.name == i for catch in self.master.user.inventoryTotal) :
+                original_img = Image.open(path)
+        
+                enhancer = ImageEnhance.Brightness(original_img)
+                dark_img = enhancer.enhance(0.15)
+        
+                ctk_dark_img = ctk.CTkImage(light_image=dark_img, dark_image=dark_img, size=(100, 100))
+        
+                current_button.configure(image = ctk_dark_img)
+        
+        
+            self.gallery_dict[i] = current_button
+        
+            if current_column == 0:
+                current_column = 1
+            else:
+                current_column = 0
+                current_row +=1
+
 
     def on_options(self):
         print("Bouton options cliqué")
@@ -757,7 +918,7 @@ class GameScreen(ctk.CTkFrame):
         self.fish_button.configure(text = f"({self.clicks_left} clics restants)")
         
         ratio = (self.clicks_total - self.clicks_left) / self.clicks_total
-        self.reel_bar.set(ratio)  
+        self.reel_bar.set(ratio)
 
         if self.clicks_left <= 0:
             self.fish_button.configure(command=None, state = "disabled")    
@@ -777,6 +938,8 @@ class GameScreen(ctk.CTkFrame):
             
             if self.master.user.isLeveledUp():
                 self.user_level_label.configure(text = f'Niveau : {self.master.user.getUserLevel()}')
+                if self.master.user.getUserLevel() == 3 or self.master.user.getUserLevel() == 5:
+                    self.after(4000, self.show_update_enviro)
 
             if self.current_catch.name == self.current_selected_name:
                 self.modify_inventory_list(self.current_catch.name)
@@ -820,12 +983,123 @@ class GameScreen(ctk.CTkFrame):
                                     state = 'normal',
                                     fg_color="#dee6ed")
         self.reel_bar.set(0)
+
         
+    def show_update_enviro(self):
+        if self.master.user.getUserLevel() == 3:
+            path = f"assets/Amazone.png"
+            imageText = f'Amazone maintenant disponible !'
+        elif self.master.user.getUserLevel() == 5:
+            path = f"assets/Taïwan.png"
+            imageText = f'Taïwan maintenant disponible !'
 
-                    
-                
+        enviro_image = ctk.CTkFrame(self.center_panel, height=200, width=200, border_color="#FFFFFF", border_width=5, corner_radius=0)          
+        enviro_image.place(relx=0.5, rely=0.42, anchor='center')
+        
+        imageEnviro = ImageConfig(path,path,200,200) 
+        show_image = ctk.CTkLabel(enviro_image, image = imageEnviro.getImage(), text = '')
+        show_image.pack(anchor = 'center', padx = 5, pady = 5)
+        
+        enviro_info_panel = ctk.CTkFrame(self.center_panel,fg_color="#dee6ed", width=350, height=50)
+        enviro_info_panel.place(x=29, y=340)
+        
+        enviro_info_label = ctk.CTkLabel(enviro_info_panel, text = imageText, font=("arial", 21, 'bold'))
+        enviro_info_label.place(relx=0.5, rely=0.5, anchor="center")
 
+        self.after(3500, enviro_image.place_forget)
+        self.after(3500, enviro_info_panel.place_forget) 
+
+
+    def on_Tanganyika_info(self):
+        self.label_enviro_name.configure(text = "Lac Tanganyika")
+        self.label_enviro_name.place(x=92, y=45)
+
+        if hasattr(self, 'Amazone_select_button') and self.Amazone_select_button.winfo_exists():
+            self.Amazone_select_button.destroy()
+        if hasattr(self, 'Taïwan_select_button') and self.Taïwan_select_button.winfo_exists():
+            self.Taïwan_select_button.destroy()
+        
+        self.label_enviro_desc.configure(text = f"Deuxième plus grand lac d'Afrique, le Tanganyika est considéré comme l'une des écorégions d'eau douce majeures de la planète. On compte plus de 300 espèces décrites dont près de 95% sont endémiques.")
+        self.label_enviro_desc.place(x=50, y=300)
+        
+        path = f"assets/Lac Tanganyika.png"
+        enviro_image = ImageConfig(path, path, 150, 150)
+        self.label_enviro_image.configure(image = enviro_image.getImage())
+
+        self.Tanganyika_select_button = ctk.CTkButton(self.enviro_left_panel, text = 'Sélectionner', command = self.on_select_Tanganyika, font = ('ariel', 16),
+                                                      height=35, width=220, fg_color="#5297A8", hover_color="#3773a3", corner_radius=8)
+        self.Tanganyika_select_button.place(x=30, y=470)
+
+
+    def on_Amazone_info(self):
+        self.label_enviro_name.configure(text = "Amazone")
+        self.label_enviro_name.place(x=111, y=45)
+
+        path = f"assets/Amazone.png"
+        enviro_image = ImageConfig(path, path, 150, 150)
+        self.label_enviro_image.configure(image = enviro_image.getImage())
+
+        if hasattr(self, 'Tanganyika_select_button') and self.Tanganyika_select_button.winfo_exists():
+            self.Tanganyika_select_button.destroy()
+        if hasattr(self, 'Taïwan_select_button') and self.Taïwan_select_button.winfo_exists():
+            self.Taïwan_select_button.destroy()
+        
+        if self.master.user.getUserLevel() >= 3:
+            
+            self.label_enviro_desc.configure(text = f"Se disputant le titre du plus grand fleuve au monde avec le Nil, l'Amazone contient environ le quart de toutes les espèces animales répertoriées sur la planète et bien d'autres encore qui restent à identifier.")
+            self.label_enviro_desc.place(x=50, y=300)
     
+            self.Amazone_select_button = ctk.CTkButton(self.enviro_left_panel, text = 'Sélectionner', command = self.on_select_Amazone, font = ('ariel', 16),
+                                                          height=35, width=220, fg_color="#5297A8", hover_color="#3773a3", corner_radius=8)
+            self.Amazone_select_button.place(x=30, y=470)
+
+        else:
+            self.label_enviro_desc.configure(text = f"???")
+            self.label_enviro_desc.place(x=120, y=300)
+
+
+    def on_Taïwan_info(self):
+        self.label_enviro_name.configure(text = "Taïwan")
+        self.label_enviro_name.place(x=115, y=45)
+        
+        path = f"assets/Taïwan.png"
+        enviro_image = ImageConfig(path, path, 150, 150)
+        self.label_enviro_image.configure(image = enviro_image.getImage())
+        
+        if hasattr(self, 'Tanganyika_select_button') and self.Tanganyika_select_button.winfo_exists():
+            self.Tanganyika_select_button.destroy()
+        if hasattr(self, 'Amazone_select_button') and self.Amazone_select_button.winfo_exists():
+            self.Amazone_select_button.destroy()
+                
+        if self.master.user.getUserLevel() >= 5:
+                    
+            self.label_enviro_desc.configure(text = f"Taïwan abrite plus de 3 400 espèces de poissons, ce qui représente environ 10% de toutes les espèces connues sur la planète. Il y a plus de 70 espèces de poissons d'eau douce endémiques.")
+            self.label_enviro_desc.place(x=50, y=300)
+            
+            self.Taïwan_select_button = ctk.CTkButton(self.enviro_left_panel, text = 'Sélectionner', command = self.on_select_Taïwan, font = ('ariel', 16),
+                                                          height=35, width=220, fg_color="#5297A8", hover_color="#3773a3", corner_radius=8)
+            self.Taïwan_select_button.place(x=30, y=470)
+        
+        else:
+            self.label_enviro_desc.configure(text = f"???")
+            self.label_enviro_desc.place(x=120, y=300)
+
+
+    def on_select_Tanganyika(self):
+        self.master.user.setUserSelectedEnviro("Tanganyika")
+        self.refresh()
+        self.on_return_fishing()
+
+    def on_select_Amazone(self):
+        self.master.user.setUserSelectedEnviro("Amazone")
+        self.refresh()
+        self.on_return_fishing()
+
+    def on_select_Taïwan(self):
+        self.master.user.setUserSelectedEnviro("Taïwan")
+        self.refresh()
+        self.on_return_fishing()
+        
 
 
 class CreditScreen(ctk.CTkFrame):

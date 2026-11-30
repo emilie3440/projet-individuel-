@@ -137,6 +137,7 @@ class SavingSystem():
         self.file = file
         self.user = user
         self.data = data
+        self.selectedEnviro = user.getUserSelectedEnviro()
 
         #pour les stats
         self.nbFish = 0
@@ -158,6 +159,9 @@ class SavingSystem():
     
     def getPlayedBefore(self):
         return self.playedBefore
+
+    def getSelectedEnviro(self):
+        return self.selectedEnviro
     
         # setters so we can be able to save stuff
     def setInv(self, newInventory):
@@ -184,6 +188,9 @@ class SavingSystem():
     def setNbPercentageCompletion(self, percentageCompletion):
         self.nbPercentageCompletion = percentageCompletion
 
+    def setSelectedEnviro(self, enviro):
+        self.selectedEnviro = enviro
+
 
     def loadingFromCsv(self, file):
             from classes_Émilie import Catch
@@ -193,39 +200,69 @@ class SavingSystem():
                 print(e)
                 return
 
-            tempInv = []
+            #nom et niveau
+            if len(df) > 0:
+                self.username = str(df.loc[0,"Username"])
+                self.selectedEnviro = str(df.loc[0,"SelectedEnviro"])
+                self.level = int(df.loc[0,"Level"])
+                self.playedBefore = df.loc[0,"Status"]
+                self.user.setUserName(self.username)
+                self.user.setUserSelectedEnviro(self.selectedEnviro)
+                self.user.setUserLevel(self.level)
+
+            tempInvTotal = []
+            tempInvTanganyika = []
+            tempInvAmazone = []
+            tempInvTaïwan = []
             for i in range(len(df)):
                 # si c'était une partie avec 0 catch
                 if df.loc[i, "Name"] == "None":
                     continue
 
-                catchTemp = Catch(self.data)
+                catchTemp = Catch(self.data, self.selectedEnviro)
                 catchTemp.setName(df.loc[i,"Name"])
                 catchTemp.setWeight(float(df.loc[i,"Weight"]))
                 catchTemp.setSize(float(df.loc[i,"Size"]))
                 catchTemp.setIsFish(bool(df.loc[i,"IsFish"]))
                 catchTemp.setDescription(df.loc[i,"Description"])
                 catchTemp.setRarity(df.loc[i,"Rarity"])
+                catchTemp.setEnvironment(df.loc[i,"Environment"])
+                if catchTemp.getEnvironment() == "Tanganyika":
+                    tempInvTanganyika.append(catchTemp)
+                if catchTemp.getEnvironment() == "Amazone":
+                    tempInvAmazone.append(catchTemp)
+                if catchTemp.getEnvironment() == "Taïwan":
+                    tempInvTaïwan.append(catchTemp)
                 catchTemp.setTimeFishing(df.loc[i,"TimeFishing"])
-                tempInv.append(catchTemp)
+                tempInvTotal.append(catchTemp)
 
-            self.inventory = tempInv      
-            self.user.setUserInventory(self.inventory)
+            self.inventoryTotal = tempInvTotal      
+            self.user.setUserInventoryTotal(self.inventoryTotal)
+            self.user.setUserInventoryTanganyika(tempInvTanganyika)
+            self.user.setUserInventoryAmazone(tempInvAmazone)
+            self.user.setUserInventoryTaïwan(tempInvTaïwan)
             
             # met à jour les compteurs de poissons et déchets
-            nb_fish = sum(1 for item in tempInv if item.isFish)
-            self.user.setUserNbFish(nb_fish)
-            self.user.setUserNbTrash(len(tempInv) - nb_fish)
-            if hasattr(self.user, 'setUserNbCatsh'):
-                self.user.setUserNbCatsh(len(tempInv))
+            nb_fishTotal = sum(1 for item in tempInvTotal if item.isFish)
+            self.user.setUserNbFishTotal(nb_fishTotal)
+            self.user.setUserNbTrashTotal(len(tempInvTotal) - nb_fishTotal)
+            self.user.setUserNbCatchTotal(len(tempInvTotal))
 
-            #nom et niveau
-            if len(df) > 0:
-                self.username = str(df.loc[0,"Username"])
-                self.level = int(df.loc[0,"Level"])
-                self.playedBefore = df.loc[0,"Status"]
-                self.user.setUserName(self.username)
-                self.user.setUserLevel(self.level)
+            nb_fishTanganyika = sum(1 for item in tempInvTanganyika if item.isFish)
+            self.user.setUserNbFishTanganyika(nb_fishTanganyika)
+            self.user.setUserNbTrashTanganyika(len(tempInvTanganyika) - nb_fishTanganyika)
+            #if hasattr(self.user, 'setUserNbCatchTanganyika'):
+            self.user.setUserNbCatchTanganyika(len(tempInvTanganyika))
+
+            nb_fishAmazone = sum(1 for item in tempInvAmazone if item.isFish)
+            self.user.setUserNbFishAmazone(nb_fishAmazone)
+            self.user.setUserNbTrashAmazone(len(tempInvAmazone) - nb_fishAmazone)
+            self.user.setUserNbCatchAmazone(len(tempInvAmazone))
+
+            nb_fishTaïwan = sum(1 for item in tempInvTaïwan if item.isFish)
+            self.user.setUserNbFishTaïwan(nb_fishTaïwan)
+            self.user.setUserNbTrashTaïwan(len(tempInvTaïwan) - nb_fishTaïwan)
+            self.user.setUserNbCatchTaïwan(len(tempInvTaïwan))
 
             return 'chargement du fichier'
 
@@ -239,10 +276,12 @@ class SavingSystem():
                 "IsFish" : [False],
                 "Description" : ["None"],
                 "Rarity" : ["None"],
+                "Environment" : ["None"],
                 "TimeFishing" : [0],
                 "Username" : [self.getUsername()],
                 "Level" : [self.getLevel()],
-                "Status" : [self.getPlayedBefore()]
+                "Status" : [self.getPlayedBefore()],
+                "SelectedEnviro" : [self.getSelectedEnviro()]
             }
         else:
             data = {
@@ -252,10 +291,12 @@ class SavingSystem():
                 "IsFish" : [i.getIsFish() for i in self.getInv()],
                 "Description" : [i.getDescription() for i in self.getInv()],
                 "Rarity" : [i.getRarity() for i in self.getInv()],
+                "Environment" : [i.getEnvironment() for i in self.getInv()],
                 "TimeFishing" : [i.getTimeFishing() for i in self.getInv()],
                 "Username" : [self.getUsername()] * len(self.getInv()),
                 "Level" : [self.getLevel()] * len(self.getInv()),
-                "Status" : [self.getPlayedBefore()] * len(self.getInv())
+                "Status" : [self.getPlayedBefore()] * len(self.getInv()),
+                "SelectedEnviro" : [self.getSelectedEnviro()] * len(self.getInv())
             }
 
         df = pd.DataFrame(data)

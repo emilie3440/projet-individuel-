@@ -74,6 +74,42 @@ class User():
     def setUserNbCatchTotal(self, nbCatch):
         self.nbCatchTotal = nbCatch
 
+    def setUserInventoryTanganyika(self, inventory):
+        self.inventoryTanganyika = inventory
+    
+    def setUserNbFishTanganyika(self, nbFish):
+        self.nbFishTanganyika = nbFish
+    
+    def setUserNbTrashTanganyika(self, nbTrash):
+        self.nbTrashTanganyika = nbTrash
+    
+    def setUserNbCatchTanganyika(self, nbCatch):
+        self.nbCatchTanganyika = nbCatch
+
+    def setUserInventoryAmazone(self, inventory):
+        self.inventoryAmazone = inventory
+    
+    def setUserNbFishAmazone(self, nbFish):
+        self.nbFishAmazone = nbFish
+    
+    def setUserNbTrashAmazone(self, nbTrash):
+        self.nbTrashAmazone = nbTrash
+    
+    def setUserNbCatchAmazone(self, nbCatch):
+        self.nbCatchAmazone = nbCatch
+
+    def setUserInventoryTaïwan(self, inventory):
+        self.inventoryTaïwan = inventory
+        
+    def setUserNbFishTaïwan(self, nbFish):
+        self.nbFishTaïwan = nbFish
+        
+    def setUserNbTrashTaïwan(self, nbTrash):
+        self.nbTrashTaïwan = nbTrash
+        
+    def setUserNbCatchTaïwan(self, nbCatch):
+        self.nbCatchTaïwan = nbCatch
+
     def setUserSelectedEnviro(self, enviro):
         self.selectedEnviro = enviro
 
@@ -228,6 +264,7 @@ class Catch():
             self.size = round(self.size,3)
 
             self.isFish = True
+            self.environment = enviro
 
             #la description spécifique à la sorte de poisson
             self.description = data.getFishSpecific(self.name)["description"]
@@ -250,6 +287,7 @@ class Catch():
             self.size = round(self.size,3)
 
             self.isFish = False
+            self.environment = enviro
 
             #la description spécifique à la sorte de déchet
             self.description = data.getTrashSpecific(self.name)["description"]
@@ -337,6 +375,9 @@ class Catch():
     def setRarity(self, rarity):
         self.rarity = rarity
 
+    def setEnvironment(self, environment):
+        self.environment = environment
+
     def setTimeWaiting(self, timeWaiting):
         self.timeWaiting = timeWaiting
 
@@ -366,6 +407,9 @@ class Catch():
     
     def getRarity(self):
         return self.rarity
+
+    def getEnvironment(self):
+        return self.environment
     
     def getTimeWaiting(self):
         return self.timeWaiting
