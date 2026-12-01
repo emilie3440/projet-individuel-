@@ -4,7 +4,7 @@ import random
 import customtkinter as ctk
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
-from PIL import Image  # cest une librairie qui manipule les images png, jpg etc
+from PIL import Image  # c'est une librairie qui manipule les images png, jpg, etc
 from classes_Émilie import Timer
 
 
@@ -12,23 +12,27 @@ from classes_Émilie import Timer
 class Data():
     def __init__(self, file):
         self.file = str(file) #file lien/nom
-        self.dataFrame = self.readFile() # cest le dataframe soit le tableau en version pandas
+        self.dataFrame = self.readFile() # c'est le dataframe soit le tableau en version pandas
 
         if self.dataFrame is not None:
-            #print(self.dataFrame)
-            self.fishEncyclopedia = self.initFishDict() # executer direct apres init + cest un dictionnaire
-            self.trash = self.initTrashList() #cest un dictionnaire
+            self.fishEncyclopedia = self.initFishDict() # executer direct après init + c'est un dictionnaire
+            self.fishEncyclopediaTanganyika = self.initEnviroFishDict("Tanganyika") #que de l'environnement Tanganyika
+            self.fishEncyclopediaAmazone = self.initEnviroFishDict("Amazone") #que de l'environnement Amazone
+            self.fishEncyclopediaTaïwan = self.initEnviroFishDict("Taïwan") #que de l'environnement Taïwan
+            self.trash = self.initTrashList() #c'est un dictionnaire
             
         
     def readFile(self): #transporter le csv à un dataFrame
         try:
             df = pd.read_csv(self.file, delimiter = ';')
             df = pd.DataFrame(df) #conversion au dataframe/ tableau plus beau
+
         except Exception as e:
             print(e)
             return None
                     
         return df
+
     
     def initFishDict(self): # initialiser la liste du poisson item
         fishDict = {}
@@ -36,13 +40,24 @@ class Data():
             if self.dataFrame.at[i,"isFish"] == True: #seulement les poissons
                 name = self.dataFrame.iloc[i, 0]
                 value = self.dataFrame.iloc[i, 1:].to_dict() # dict dans un dict
-                fishDict[name] = value # exemple: poisson rouge : weight: 23 size: 4 etcetc il n ya pas le nom du poisson dans le dict, lmk si cela pose des problemes
+                fishDict[name] = value # exemple: poisson rouge : weight: 23 size: 4 etcetc il n'y a pas le nom du poisson dans le dict
                 '''
                 exemple: poissondict:
                 clownfish: 
                 {'weight': 23, 'size': 4, 'rarity': 2, 'isFish': True} <- dictionnaire 
                 '''
         return fishDict
+
+
+    def initEnviroFishDict(self, enviro):
+        enviroFishDict = {}
+        for i in range(len(self.dataFrame)):
+            if self.dataFrame.at[i,"environment"] == enviro: #seulement les poissons de l'environnement choisi
+                name = self.dataFrame.iloc[i, 0]
+                value = self.dataFrame.iloc[i, 1:].to_dict() # dict dans un dict
+                enviroFishDict[name] = value # exemple: poisson rouge : weight: 23 size: 4 etcetc il n'y a pas le nom du poisson dans le dict
+        return enviroFishDict
+    
 
     def initTrashList(self):
         trashDict = {}
@@ -55,8 +70,7 @@ class Data():
 
 
 
-    #les getters si jamais
-    #aussi si vous voulez des setters lmk!!
+    #getters
     def getFishEncyclopedia(self):
         return self.fishEncyclopedia # retourne un dictionnaire le gros truc
     
@@ -66,16 +80,35 @@ class Data():
     def getFishNameList(self):
         fishNames = [name for name in self.fishEncyclopedia.keys()]
         return fishNames #retourne la liste de tous les noms des poisssons
+
+    def getEnviroFishNameList(self, enviro):
+        if enviro == "Tanganyika":
+            fishNames = [name for name in self.fishEncyclopediaTanganyika.keys()]
+            return fishNames #retourne la liste de tous les noms des poisssons
+        elif enviro == "Amazone":
+            fishNames = [name for name in self.fishEncyclopediaAmazone.keys()]
+            return fishNames
+        elif enviro == "Taïwan":
+            fishNames = [name for name in self.fishEncyclopediaTaïwan.keys()]
+            return fishNames
+        
     
     def getTrashNameList(self):
         trashNames = [name for name in self.trash.keys()]
         return trashNames #retourne la liste de tous les noms des déchets
     
     def getAllNamesList(self):
-            all = []
-            all.extend(self.getTrashNameList())
-            all.extend(self.getFishNameList())
-            return all # retourne tous les noms des objets
+        all = []
+        all.extend(self.getTrashNameList())
+        all.extend(self.getFishNameList())
+        return all # retourne tous les noms des objets
+
+    def getEnviroAllNamesList(self, enviro):
+        all = []
+        all.extend(self.getTrashNameList())
+        all.extend(self.getEnviroFishNameList(enviro))
+        return all # retourne tous les noms des objets de l'enviornnement
+
     
     def getFishAllStatsList(self): #tres specifique:elle prend les stats du dict et les met dans une list exemple de l'affichage list(1,23,hello,1212)
         fishStats = [value for dictio in self.fishEncyclopedia.values() for value in dictio.values()] # rentre dans le premier dict, et puis dans le deuxiemeet extrait les stats du dict 2
@@ -93,43 +126,71 @@ class Data():
         return self.trash[name] #retourne les stats du dechets dans un dictionnaire
         
 class SavingSystem():
-    def __init__(self, user,file,data):
+    def __init__(self, user, file, data):
         
      # à revoir faut mettre tous les attributs to save! (for loading/ pour chaque partie)
         #on save ca pour la premiere fois
-        self.inventory = user.getUserInventory()
+        self.inventoryTotal = user.getUserInventoryTotal()
         self.username = user.getUserName()
         self.level = user.getUserLevel()
         self.playedBefore = False
         self.file = file
         self.user = user
         self.data = data
+        self.selectedEnviro = user.getUserSelectedEnviro()
+
+        #pour les stats
+        self.nbFish = 0
+        self.nbTrash = 0
+        self.nbPercentageCompletion = 0
+        self.fileStats = file
         
         
         #on a besoin de getters et setters:
         # getters so we can be able to read the info after
     def getInv(self):
-        return self.inventory
+        return self.inventoryTotal
+    
     def getUsername(self):
         return self.username
+    
     def getLevel(self):
         return self.level
+    
     def getPlayedBefore(self):
         return self.playedBefore
+
+    def getSelectedEnviro(self):
+        return self.selectedEnviro
     
         # setters so we can be able to save stuff
-    
-    def setInv(self,newInventory):
-        self.inventory = newInventory
-        self.user.setUserInventory(self.inventory)
+    def setInv(self, newInventory):
+        self.inventoryTotal = newInventory
+        self.user.setUserInventoryTotal(self.inventoryTotal)
+
     def setUsername(self, newUsername):
         self.username = newUsername
         self.user.setUserName(self.username)
+
     def setLevel(self, newLevel):
         self.level = newLevel
         self.user.setUserLevel(self.level)
-    def setPlayedBefore(self,status):
+
+    def setPlayedBefore(self, status):
         self.playedBefore = status
+
+    def setNbFish(self, nbFish):
+        self.nbFish = nbFish
+
+    def setNbTrash(self, nbTrash):
+        self.nbTrash = nbTrash
+
+    def setNbPercentageCompletion(self, percentageCompletion):
+        self.nbPercentageCompletion = percentageCompletion
+
+    def setSelectedEnviro(self, enviro):
+        self.selectedEnviro = enviro
+
 
     def loadingFromCsv(self, file):
             from classes_Émilie import Catch
@@ -139,39 +200,69 @@ class SavingSystem():
                 print(e)
                 return
 
-            tempInv = []
+            #nom et niveau
+            if len(df) > 0:
+                self.username = str(df.loc[0,"Username"])
+                self.selectedEnviro = str(df.loc[0,"SelectedEnviro"])
+                self.level = int(df.loc[0,"Level"])
+                self.playedBefore = df.loc[0,"Status"]
+                self.user.setUserName(self.username)
+                self.user.setUserSelectedEnviro(self.selectedEnviro)
+                self.user.setUserLevel(self.level)
+
+            tempInvTotal = []
+            tempInvTanganyika = []
+            tempInvAmazone = []
+            tempInvTaïwan = []
             for i in range(len(df)):
                 # si c'était une partie avec 0 catch
                 if df.loc[i, "Name"] == "None":
                     continue
 
-                catchTemp = Catch(self.data)
+                catchTemp = Catch(self.data, self.selectedEnviro)
                 catchTemp.setName(df.loc[i,"Name"])
                 catchTemp.setWeight(float(df.loc[i,"Weight"]))
                 catchTemp.setSize(float(df.loc[i,"Size"]))
                 catchTemp.setIsFish(bool(df.loc[i,"IsFish"]))
                 catchTemp.setDescription(df.loc[i,"Description"])
                 catchTemp.setRarity(df.loc[i,"Rarity"])
+                catchTemp.setEnvironment(df.loc[i,"Environment"])
+                if catchTemp.getEnvironment() == "Tanganyika":
+                    tempInvTanganyika.append(catchTemp)
+                if catchTemp.getEnvironment() == "Amazone":
+                    tempInvAmazone.append(catchTemp)
+                if catchTemp.getEnvironment() == "Taïwan":
+                    tempInvTaïwan.append(catchTemp)
                 catchTemp.setTimeFishing(df.loc[i,"TimeFishing"])
-                tempInv.append(catchTemp)
+                tempInvTotal.append(catchTemp)
 
-            self.inventory = tempInv      
-            self.user.setUserInventory(self.inventory)
+            self.inventoryTotal = tempInvTotal      
+            self.user.setUserInventoryTotal(self.inventoryTotal)
+            self.user.setUserInventoryTanganyika(tempInvTanganyika)
+            self.user.setUserInventoryAmazone(tempInvAmazone)
+            self.user.setUserInventoryTaïwan(tempInvTaïwan)
             
             # met à jour les compteurs de poissons et déchets
-            nb_fish = sum(1 for item in tempInv if item.isFish)
-            self.user.setUserNbFish(nb_fish)
-            self.user.setUserNbTrash(len(tempInv) - nb_fish)
-            if hasattr(self.user, 'setUserNbCatsh'):
-                self.user.setUserNbCatsh(len(tempInv))
+            nb_fishTotal = sum(1 for item in tempInvTotal if item.isFish)
+            self.user.setUserNbFishTotal(nb_fishTotal)
+            self.user.setUserNbTrashTotal(len(tempInvTotal) - nb_fishTotal)
+            self.user.setUserNbCatchTotal(len(tempInvTotal))
 
-            #nom et niveau
-            if len(df) > 0:
-                self.username = str(df.loc[0,"Username"])
-                self.level = int(df.loc[0,"Level"])
-                self.playedBefore = df.loc[0,"Status"]
-                self.user.setUserName(self.username)
-                self.user.setUserLevel(self.level)
+            nb_fishTanganyika = sum(1 for item in tempInvTanganyika if item.isFish)
+            self.user.setUserNbFishTanganyika(nb_fishTanganyika)
+            self.user.setUserNbTrashTanganyika(len(tempInvTanganyika) - nb_fishTanganyika)
+            #if hasattr(self.user, 'setUserNbCatchTanganyika'):
+            self.user.setUserNbCatchTanganyika(len(tempInvTanganyika))
+
+            nb_fishAmazone = sum(1 for item in tempInvAmazone if item.isFish)
+            self.user.setUserNbFishAmazone(nb_fishAmazone)
+            self.user.setUserNbTrashAmazone(len(tempInvAmazone) - nb_fishAmazone)
+            self.user.setUserNbCatchAmazone(len(tempInvAmazone))
+
+            nb_fishTaïwan = sum(1 for item in tempInvTaïwan if item.isFish)
+            self.user.setUserNbFishTaïwan(nb_fishTaïwan)
+            self.user.setUserNbTrashTaïwan(len(tempInvTaïwan) - nb_fishTaïwan)
+            self.user.setUserNbCatchTaïwan(len(tempInvTaïwan))
 
             return 'chargement du fichier'
 
@@ -185,10 +276,12 @@ class SavingSystem():
                 "IsFish" : [False],
                 "Description" : ["None"],
                 "Rarity" : ["None"],
+                "Environment" : ["None"],
                 "TimeFishing" : [0],
                 "Username" : [self.getUsername()],
                 "Level" : [self.getLevel()],
-                "Status" : [self.getPlayedBefore()]
+                "Status" : [self.getPlayedBefore()],
+                "SelectedEnviro" : [self.getSelectedEnviro()]
             }
         else:
             data = {
@@ -198,15 +291,44 @@ class SavingSystem():
                 "IsFish" : [i.getIsFish() for i in self.getInv()],
                 "Description" : [i.getDescription() for i in self.getInv()],
                 "Rarity" : [i.getRarity() for i in self.getInv()],
+                "Environment" : [i.getEnvironment() for i in self.getInv()],
                 "TimeFishing" : [i.getTimeFishing() for i in self.getInv()],
                 "Username" : [self.getUsername()] * len(self.getInv()),
                 "Level" : [self.getLevel()] * len(self.getInv()),
-                "Status" : [self.getPlayedBefore()] * len(self.getInv())
+                "Status" : [self.getPlayedBefore()] * len(self.getInv()),
+                "SelectedEnviro" : [self.getSelectedEnviro()] * len(self.getInv())
             }
 
         df = pd.DataFrame(data)
         df.to_csv(self.file, index = False)
         return 'sauvegardement du fichier'
+
+    def savingStats(self, enviro):
+
+        environnement = ""
+
+        if enviro == "Tous":
+            environnement = "Total des environnements"
+                
+        elif enviro == "Tanganyika":
+            environnement = "Lac Tanganyika"
+        
+        elif enviro == "Amazone":
+            environnement = "Amazone"
+        
+        elif enviro == "Taïwan":
+            environnement = "Taïwan"
+        
+        data = {
+            "Environnement" : [environnement],
+            "Nombre de poissons attrapés" : [self.nbFish],
+            "Nombre de déchets attrapés" : [self.nbTrash],
+            "Pourcentage de poissons découverts" : [self.nbPercentageCompletion]
+        }
+    
+        df = pd.DataFrame(data)
+        df.to_csv(self.fileStats, index = False)
+        return 'sauvegardement des statistiques'
 
                 
 class StatsPlot(ctk.CTkFrame):
@@ -294,12 +416,16 @@ class Fishing(ctk.CTkFrame):
     #getters
     def getNbClicks(self):
         return self.clicks
+    
     def getTimer(self):
         return self.timer
+    
     def getWinStatus(self):
         return self.win
+    
     def getCatch(self):
         return self.catch
+    
     def getTimePassedFirstStage(self):
         return self.timerPassed
 
@@ -312,7 +438,7 @@ class ImageConfig():
         
         temp = self.readFile(fileLight, fileDark)
         if temp is not None:
-            self.fileLight,self.fileDark = temp
+            self.fileLight, self.fileDark = temp
             self.x = x
             self.y = y
             self.myImg = self.createImage()
@@ -328,7 +454,7 @@ class ImageConfig():
         return file1,file2
     
     def createImage(self):
-        img = ctk.CTkImage(light_image=Image.open(self.fileLight), dark_image=Image.open(self.fileDark), size=(self.x,self.y))
+        img = ctk.CTkImage(light_image=Image.open(self.fileLight), dark_image=Image.open(self.fileDark), size=(int(self.x), int(self.y)))
         return img
     
     def getImage(self):

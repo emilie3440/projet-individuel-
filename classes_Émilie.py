@@ -18,12 +18,40 @@ class User():
         self.level = 0
 
         #contiendra tout ce qui sera attrappé
-        self.inventory = []
+        #pour le total
+        self.inventoryTotal = []
+
+        #par environnement
+        self.inventoryTanganyika = []
+        self.inventoryAmazone = []
+        self.inventoryTaïwan = []
 
         #seront mis à jour lors de chaque prise
-        self.nbFish = 0
-        self.nbTrash = 0
-        self.nbCatch = 0
+        #pour le total
+        self.nbFishTotal = 0
+        self.nbTrashTotal = 0
+        self.nbCatchTotal = 0
+
+        #par environnement
+        self.nbFishTanganyika = 0
+        self.nbTrashTanganyika = 0
+        self.nbCatchTanganyika = 0
+        self.nbFishAmazone = 0
+        self.nbTrashAmazone = 0
+        self.nbCatchAmazone = 0
+        self.nbFishTaïwan = 0
+        self.nbTrashTaïwan = 0
+        self.nbCatchTaïwan = 0
+
+
+        #environnement sélectionné pour la pêche
+        self.selectedEnviro = ""
+
+        #pour les stats
+        self.nbFishStats = 0
+        self.nbTrashStats = 0
+        self.nbPercentageCompletionStats = 0
+        self.selectedEnviroStats = ""
 
 
     #setters
@@ -34,17 +62,68 @@ class User():
     def setUserLevel(self, level):
         self.level = level
 
-    def setUserInventory(self, inventory):
-        self.inventory = inventory
+    def setUserInventoryTotal(self, inventory):
+        self.inventoryTotal = inventory
 
-    def setUserNbFish(self, nbFish):
-        self.nbFish = nbFish
+    def setUserNbFishTotal(self, nbFish):
+        self.nbFishTotal = nbFish
 
-    def setUserNbTrash(self, nbTrash):
-        self.nbTrash = nbTrash
+    def setUserNbTrashTotal(self, nbTrash):
+        self.nbTrashTotal = nbTrash
 
-    def setUserNbCatsh(self, nbCatch):
-            self.nbCatsh = nbCatch
+    def setUserNbCatchTotal(self, nbCatch):
+        self.nbCatchTotal = nbCatch
+
+    def setUserInventoryTanganyika(self, inventory):
+        self.inventoryTanganyika = inventory
+    
+    def setUserNbFishTanganyika(self, nbFish):
+        self.nbFishTanganyika = nbFish
+    
+    def setUserNbTrashTanganyika(self, nbTrash):
+        self.nbTrashTanganyika = nbTrash
+    
+    def setUserNbCatchTanganyika(self, nbCatch):
+        self.nbCatchTanganyika = nbCatch
+
+    def setUserInventoryAmazone(self, inventory):
+        self.inventoryAmazone = inventory
+    
+    def setUserNbFishAmazone(self, nbFish):
+        self.nbFishAmazone = nbFish
+    
+    def setUserNbTrashAmazone(self, nbTrash):
+        self.nbTrashAmazone = nbTrash
+    
+    def setUserNbCatchAmazone(self, nbCatch):
+        self.nbCatchAmazone = nbCatch
+
+    def setUserInventoryTaïwan(self, inventory):
+        self.inventoryTaïwan = inventory
+        
+    def setUserNbFishTaïwan(self, nbFish):
+        self.nbFishTaïwan = nbFish
+        
+    def setUserNbTrashTaïwan(self, nbTrash):
+        self.nbTrashTaïwan = nbTrash
+        
+    def setUserNbCatchTaïwan(self, nbCatch):
+        self.nbCatchTaïwan = nbCatch
+
+    def setUserSelectedEnviro(self, enviro):
+        self.selectedEnviro = enviro
+
+    def setNbFishStats(self, nbFish):
+        self.nbFishStats = nbFish
+
+    def setNbTrashStats(self, nbTrash):
+        self.nbTrashStats = nbTrash
+
+    def setNbPercentageCompletionStats(self, percentageCompletion):
+        self.nbPercentageCompletionStats = percentageCompletion
+
+    def setUserSelectedEnviroStats(self, enviro):
+        self.selectedEnviroStats = enviro
 
 
     #getters
@@ -54,29 +133,91 @@ class User():
     def getUserLevel(self):
         return self.level
 
-    def getUserInventory(self):
-        return self.inventory
+    def getUserInventoryTotal(self):
+        return self.inventoryTotal
 
-    def getUserNbFish(self):
-        return self.nbFish
+    def getUserNbFishTotal(self):
+        return self.nbFishTotal
 
-    def getUserNbTrash(self):
-        return self.nbTrash
+    def getUserNbTrashTotal(self):
+        return self.nbTrashTotal
 
-    def getUserNbCatch(self):
+    def getUserNbCatchTotal(self):
+        return self.nbCatchTotal
+
+    def getUserNbFishEnviro(self, enviro):
+        if enviro == "Tanganyika":
+            return self.nbFishTanganyika
+        elif enviro == "Amazone":
+            return self.nbFishAmazone
+        elif enviro == "Taïwan":
+            return self.nbFishTaïwan
+        
+    
+    def getUserNbTrashEnviro(self, enviro):
+        if enviro == "Tanganyika":
+            return self.nbTrashTanganyika
+        elif enviro == "Amazone":
+            return self.nbTrashAmazone
+        elif enviro == "Taïwan":
+            return self.nbTrashTaïwan
+    
+    
+    def getUserNbCatchEnviro(self):
         return self.nbCatch
+
+    def getUserSelectedEnviro(self):
+        return self.selectedEnviro
+
+    def getNbFishStats(self):
+        return self.nbFishStats
+    
+    def getNbTrashStats(self):
+        return self.nbTrashStats
+    
+    def getNbPercentageCompletionStats(self):
+        return self.nbPercentageCompletionStats
+
+    def getUserSelectedEnviroStats(self):
+        return self.selectedEnviroStats
 
 
     #met à jour l'inventaire, le total de poissons, de déchets et les deux ensemble
     def updateInventory(self, catch):
-        self.inventory.append(catch)
-        self.nbCatch += 1
+        self.inventoryTotal.append(catch)
+        self.nbCatchTotal += 1
 
-        if catch.isFish:
-            self.nbFish += 1
-        else:
-            self.nbTrash += 1
+        if self.selectedEnviro == "Tanganyika":
+            self.inventoryTanganyika.append(catch)
+            self.nbCatchTanganyika += 1
+            if catch.isFish:
+                self.nbFishTotal += 1
+                self.nbFishTanganyika += 1
+            else:
+                self.nbTrashTotal += 1
+                self.nbTrashTanganyika += 1
 
+        elif self.selectedEnviro == "Amazone":
+            self.inventoryAmazone.append(catch)
+            self.nbCatchAmazone += 1
+            if catch.isFish:
+                self.nbFishTotal += 1
+                self.nbFishAmazone += 1
+            else:
+                self.nbTrashTotal += 1
+                self.nbTrashAmazone += 1
+            
+        elif self.selectedEnviro == "Taïwan":
+            self.inventoryTaïwan.append(catch)
+            self.nbCatchTaïwan += 1
+            if catch.isFish:
+                self.nbFishTotal += 1
+                self.nbFishTaïwan += 1
+            else:
+                self.nbTrashTotal += 1
+                self.nbTrashTaïwan += 1
+
+            
 
     #met à jour le niveau avec une condition
     #si la condition est remplie on change le niveau et on retourne vrai, sinon on retourne faux 
@@ -88,7 +229,9 @@ class User():
         #niveau de l'utilisateur:                 0       1       2       3       4       5       6       7       8
         #total nécessaire pour changer de niveau:     1       3       8       15      24      35      48      53
         #différence avec le niveau précédent:        1       2       5       7       9       11      13      15
-        if self.nbFish >= (self.level + (sum(range(1, self.level+1))) * 2):
+        if self.nbFishTotal == 0:
+            return False
+        if self.nbFishTotal >= (self.level + (sum(range(1, self.level+1))) * 2):
             self.level += 1
             return True
         return False
@@ -100,13 +243,15 @@ class Catch():
     '''Poisson ou déchet possible de pêcher'''
 
     #doit être créé avant la pêche car le temps d'attente, le temps de pêche et le nombre de clics pour la pêche sont fait ici
-    def __init__(self, data):
+    def __init__(self, data, enviro):
+
+        
 
         #on veut un poisson/déchet au hasard
-        self.name = random.choice(data.getAllNamesList())
+        self.name = random.choice(data.getEnviroAllNamesList(enviro))
 
         #pour les poissons
-        if self.name in data.getFishNameList():
+        if self.name in data.getEnviroFishNameList(enviro):
 
             #on veut le poids (en kg) au hasard dans la plage associée
             self.weight = random.uniform(float(data.getFishSpecific(self.name)["startWeight"]), float(data.getFishSpecific(self.name)["finishWeight"]))
@@ -119,6 +264,7 @@ class Catch():
             self.size = round(self.size,3)
 
             self.isFish = True
+            self.environment = enviro
 
             #la description spécifique à la sorte de poisson
             self.description = data.getFishSpecific(self.name)["description"]
@@ -141,6 +287,7 @@ class Catch():
             self.size = round(self.size,3)
 
             self.isFish = False
+            self.environment = enviro
 
             #la description spécifique à la sorte de déchet
             self.description = data.getTrashSpecific(self.name)["description"]
@@ -228,6 +375,9 @@ class Catch():
     def setRarity(self, rarity):
         self.rarity = rarity
 
+    def setEnvironment(self, environment):
+        self.environment = environment
+
     def setTimeWaiting(self, timeWaiting):
         self.timeWaiting = timeWaiting
 
@@ -257,6 +407,9 @@ class Catch():
     
     def getRarity(self):
         return self.rarity
+
+    def getEnvironment(self):
+        return self.environment
     
     def getTimeWaiting(self):
         return self.timeWaiting
